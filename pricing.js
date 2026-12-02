@@ -7,7 +7,9 @@
   if (!D) { root.classList.remove('pp'); return; }
   var cfg = window.CDT_CONFIG || {};
 
-  var S = { pre: D.pre, full: D.full, lock: D.lock, switch: D.switch, launch: D.launch, services: {} };
+  var S = { pre: D.pre, full: D.full, lock: D.lock, switch: D.switch, launch: D.launch, services: {}, plans: {} };
+  var PM = {};
+  (D.plans || []).forEach(function (p) { S.plans[p.id] = p.total; PM[p.id] = p.months; });
   D.services.forEach(function (s) { S.services[s.id] = s.price; });
 
   function money(v) { return '₦' + Number(v).toLocaleString('en-US'); }
@@ -26,7 +28,10 @@
     return { pre: S.pre, full: S.full, lock: S.lock, total: total, save_pre: total - S.pre, save_full: total - S.full };
   }
   function lookup(key, v) {
-    return key.indexOf('svc:') === 0 ? S.services[key.slice(4)] : v[key];
+    if (key.indexOf('svc:') === 0) return S.services[key.slice(4)];
+    if (key.indexOf('plan:') === 0) return S.plans[key.slice(5)];
+    if (key.indexOf('pm:') === 0) { var id = key.slice(3); return S.plans[id] != null ? Math.round(S.plans[id] / PM[id]) : undefined; }
+    return v[key];
   }
 
   function apply() {
@@ -67,7 +72,7 @@
     root.setAttribute('data-phase', 'pre');
     if (el) {
       var s = Math.floor(ms / 1000);
-      el.textContent = 'Pre-order closes in ' + Math.floor(s / 86400) + 'd ' + p2(Math.floor(s % 86400 / 3600)) + 'h ' +
+      el.textContent = 'Sponsorship closes in ' + Math.floor(s / 86400) + 'd ' + p2(Math.floor(s % 86400 / 3600)) + 'h ' +
         p2(Math.floor(s % 3600 / 60)) + 'm ' + p2(s % 60) + 's';
     }
   }
@@ -78,6 +83,9 @@
     ['pre', 'full', 'lock'].forEach(function (k) { if (isNum(v[k])) S[k] = v[k]; });
     if (typeof v.switch === 'string' && !isNaN(new Date(v.switch))) S.switch = v.switch;
     if (typeof v.launch === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.launch)) S.launch = v.launch;
+    if (v.plans) {
+      for (var pid in S.plans) { if (isNum(v.plans[pid])) S.plans[pid] = v.plans[pid]; }
+    }
     if (v.services) {
       for (var id in S.services) { if (isNum(v.services[id])) S.services[id] = v.services[id]; }
     }

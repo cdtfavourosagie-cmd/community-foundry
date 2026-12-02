@@ -1,11 +1,16 @@
 // Default prices and dates. These are what the pages show until you change them in the admin page.
 window.CDT_DEFAULTS = {
   "wa": "2348103168129",
-  "pre": 100000,
+  "pre": 150000,
   "full": 500000,
   "lock": 10000,
-  "switch": "2026-12-02T00:00:00+01:00",
+  "switch": "2027-01-01T00:00:00+01:00",
   "launch": "2026-12-01",
+  "plans": [
+    {"id": "m1", "months": 1, "total": 500000},
+    {"id": "m3", "months": 3, "total": 525000},
+    {"id": "m6", "months": 6, "total": 540000}
+  ],
   "services": [
     {
       "id": "architecture",
